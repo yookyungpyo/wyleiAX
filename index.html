@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>wyleiAX - 캐릭터 뽑기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 20px rgba(100, 200, 255, 0.5);
+        }
+
+        .gacha-container {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .card {
+            width: 300px;
+            height: 400px;
+            margin: 0 auto 2rem;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card.revealed {
+            border-color: var(--rarity-color, #fff);
+            box-shadow: 0 0 30px var(--rarity-color, #fff);
+        }
+
+        .card .character-emoji {
+            font-size: 8rem;
+            margin-bottom: 1rem;
+        }
+
+        .card .character-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .card .character-class {
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-bottom: 0.5rem;
+        }
+
+        .card .character-rarity {
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .card .character-stats {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .card .placeholder-text {
+            font-size: 1.2rem;
+            opacity: 0.4;
+        }
+
+        .btn-gacha {
+            padding: 1rem 3rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-gacha:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-gacha:active {
+            transform: translateY(0);
+        }
+
+        .btn-gacha:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .history {
+            margin-top: 2rem;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .history h3 {
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        .history-item {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            border: 1px solid var(--rarity-color, #fff);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .spinning .character-emoji {
+            animation: spin 0.8s ease-in-out;
+        }
+
+        @keyframes reveal {
+            0% { opacity: 0; transform: scale(0.5); }
+            50% { transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .card.revealed .character-name,
+        .card.revealed .character-class,
+        .card.revealed .character-rarity,
+        .card.revealed .character-stats {
+            animation: reveal 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <h1>wyleiAX 캐릭터 뽑기</h1>
+    <div class="gacha-container">
+        <div class="card" id="card">
+            <p class="placeholder-text">버튼을 눌러 캐릭터를 뽑아보세요!</p>
+        </div>
+        <button class="btn-gacha" id="gachaBtn" onclick="drawCharacter()">뽑기!</button>
+        <div class="history" id="history" style="display: none;">
+            <h3>뽑기 기록</h3>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        const characters = [
+            { name: "불꽃 전사", emoji: "\u{1F525}", class: "전사", atk: 95, def: 70, spd: 60 },
+            { name: "얼음 마법사", emoji: "\u{2744}\uFE0F", class: "마법사", atk: 90, def: 40, spd: 75 },
+            { name: "숲의 궁수", emoji: "\u{1F3F9}", class: "궁수", atk: 85, def: 50, spd: 90 },
+            { name: "암흑 기사", emoji: "\u{1F5E1}\uFE0F", class: "기사", atk: 88, def: 85, spd: 45 },
+            { name: "빛의 성직자", emoji: "\u{2728}", class: "성직자", atk: 40, def: 60, spd: 70 },
+            { name: "번개 닌자", emoji: "\u{26A1}", class: "닌자", atk: 80, def: 35, spd: 99 },
+            { name: "대지의 골렘", emoji: "\u{1FAA8}", class: "수호자", atk: 60, def: 99, spd: 20 },
+            { name: "바다의 인어", emoji: "\u{1F30A}", class: "마법사", atk: 75, def: 55, spd: 80 },
+            { name: "하늘의 드래곤", emoji: "\u{1F409}", class: "드래곤", atk: 99, def: 80, spd: 70 },
+            { name: "달빛 도적", emoji: "\u{1F319}", class: "도적", atk: 78, def: 40, spd: 95 },
+            { name: "폭풍 소환사", emoji: "\u{1F300}", class: "소환사", atk: 92, def: 45, spd: 65 },
+            { name: "철벽 기사", emoji: "\u{1F6E1}\uFE0F", class: "기사", atk: 55, def: 98, spd: 30 },
+            { name: "독의 연금술사", emoji: "\u{1F9EA}", class: "연금술사", atk: 70, def: 50, spd: 72 },
+            { name: "별의 점성술사", emoji: "\u{1FA90}", class: "점성술사", atk: 82, def: 42, spd: 78 },
+            { name: "시간의 현자", emoji: "\u{231B}", class: "현자", atk: 88, def: 65, spd: 85 },
+        ];
+
+        const rarities = [
+            { name: "N", color: "#aaa", weight: 40 },
+            { name: "R", color: "#4dabf7", weight: 30 },
+            { name: "SR", color: "#9775fa", weight: 20 },
+            { name: "SSR", color: "#ffd43b", weight: 8 },
+            { name: "UR", color: "#ff6b6b", weight: 2 },
+        ];
+
+        let history = [];
+
+        function getRandomRarity() {
+            const total = rarities.reduce((sum, r) => sum + r.weight, 0);
+            let rand = Math.random() * total;
+            for (const rarity of rarities) {
+                rand -= rarity.weight;
+                if (rand <= 0) return rarity;
+            }
+            return rarities[0];
+        }
+
+        function drawCharacter() {
+            const btn = document.getElementById('gachaBtn');
+            const card = document.getElementById('card');
+
+            btn.disabled = true;
+            card.classList.remove('revealed');
+            card.classList.add('spinning');
+
+            const character = characters[Math.floor(Math.random() * characters.length)];
+            const rarity = getRandomRarity();
+
+            const statMultiplier = rarities.indexOf(rarity) * 0.15 + 0.7;
+
+            card.innerHTML = `<span class="character-emoji">${character.emoji}</span>`;
+
+            setTimeout(() => {
+                card.classList.remove('spinning');
+                card.classList.add('revealed');
+                card.style.setProperty('--rarity-color', rarity.color);
+
+                const atk = Math.round(character.atk * statMultiplier);
+                const def = Math.round(character.def * statMultiplier);
+                const spd = Math.round(character.spd * statMultiplier);
+
+                card.innerHTML = `
+                    <span class="character-emoji">${character.emoji}</span>
+                    <div class="character-name">${character.name}</div>
+                    <div class="character-class">${character.class}</div>
+                    <div class="character-rarity" style="color: ${rarity.color}">${rarity.name}</div>
+                    <div class="character-stats">
+                        ATK ${atk} | DEF ${def} | SPD ${spd}
+                    </div>
+                `;
+
+                history.unshift({ name: character.name, rarity, emoji: character.emoji });
+                updateHistory();
+                btn.disabled = false;
+            }, 1000);
+        }
+
+        function updateHistory() {
+            const historyEl = document.getElementById('history');
+            const listEl = document.getElementById('historyList');
+            historyEl.style.display = 'block';
+
+            listEl.innerHTML = history.slice(0, 20).map(item => `
+                <span class="history-item" style="--rarity-color: ${item.rarity.color}; border-color: ${item.rarity.color}">
+                    ${item.emoji} ${item.name} <span style="color: ${item.rarity.color}">[${item.rarity.name}]</span>
+                </span>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
