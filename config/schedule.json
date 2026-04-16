@@ -1,0 +1,26 @@
+{
+  "_설명": "요일별 반복 일정은 'weekly'에, 특정 날짜 일정은 'dates'에 작성하세요.",
+  "weekly": {
+    "Monday": [
+      {"time": "09:00", "task": "주간 회의"},
+      {"time": "14:00", "task": "프로젝트 리뷰"}
+    ],
+    "Tuesday": [
+      {"time": "10:00", "task": "코드 리뷰"}
+    ],
+    "Wednesday": [
+      {"time": "09:30", "task": "스탠드업 미팅"},
+      {"time": "15:00", "task": "스터디"}
+    ],
+    "Thursday": [
+      {"time": "11:00", "task": "1:1 미팅"}
+    ],
+    "Friday": [
+      {"time": "09:00", "task": "주간 회고"},
+      {"time": "17:00", "task": "퇴근 전 정리"}
+    ],
+    "Saturday": [],
+    "Sunday": []
+  },
+  "dates": {}
+}
