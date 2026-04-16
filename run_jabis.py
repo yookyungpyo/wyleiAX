@@ -2,9 +2,10 @@
 """Jabis 실행 스크립트.
 
 사용법:
-    python run_jabis.py                  # 기본 실행
-    python run_jabis.py --calibrate      # 주변 소음 자동 보정 후 실행
-    python run_jabis.py --threshold 0.3  # 감지 임계값 직접 지정
+    python run_jabis.py                          # 기본 실행
+    python run_jabis.py --calibrate              # 주변 소음 자동 보정 후 실행
+    python run_jabis.py --threshold 0.3          # 감지 임계값 직접 지정
+    python run_jabis.py --api-key sk-xxxx        # OpenAI API 키 지정 (대화 기능)
 """
 
 import argparse
@@ -38,6 +39,18 @@ def main():
         default=None,
         help="스케줄 JSON 파일 경로 (기본값: config/schedule.json)",
     )
+    parser.add_argument(
+        "--api-key",
+        type=str,
+        default=None,
+        help="OpenAI API 키. 미지정 시 환경변수 OPENAI_API_KEY를 사용합니다.",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default="gpt-4o-mini",
+        help="OpenAI 모델 (기본값: gpt-4o-mini)",
+    )
 
     args = parser.parse_args()
 
@@ -45,6 +58,8 @@ def main():
         schedule_path=args.schedule,
         threshold=args.threshold,
         auto_calibrate=args.calibrate,
+        api_key=args.api_key,
+        model=args.model,
     )
     jabis.run()
 
